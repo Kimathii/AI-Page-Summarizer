@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Summ</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-mark">S</span>
+      </div>
+      <span class="app-name">Summ</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btn-settings" title="Settings" aria-label="Open settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Page Info Bar ───────────────────────────────── -->
+  <div class="page-bar" id="page-bar">
+    <div class="page-favicon" id="page-favicon" aria-hidden="true"></div>
+    <span class="page-title" id="page-title">Loading page...</span>
+  </div>
+
+  <!-- ── Main Content ───────────────────────────────── -->
+  <main class="main" id="main-content">
+
+    <!-- STATE: No API Key -->
+    <div class="state" id="state-no-key" hidden>
+      <div class="state-icon">🔑</div>
+      <h2 class="state-title">Add your API key</h2>
+      <p class="state-desc">Summ uses the Anthropic API to generate summaries. Your key is stored locally and never shared.</p>
+      <button class="btn btn-primary" id="btn-go-settings">Open Settings</button>
+    </div>
+
+    <!-- STATE: Ready -->
+    <div class="state" id="state-ready" hidden>
+      <div class="state-icon">✦</div>
+      <h2 class="state-title">Ready to summarize</h2>
+      <p class="state-desc">Click below to extract and summarize this page with AI.</p>
+      <button class="btn btn-primary" id="btn-summarize">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+        Summarize this page
+      </button>
+    </div>
+
+    <!-- STATE: Loading -->
+    <div class="state" id="state-loading" hidden>
+      <div class="spinner" aria-label="Loading">
+        <div class="spinner-ring"></div>
+      </div>
+      <p class="loading-step" id="loading-step">Extracting content...</p>
+    </div>
+
+    <!-- STATE: Error -->
+    <div class="state" id="state-error" hidden>
+      <div class="state-icon">⚠</div>
+      <h2 class="state-title" id="error-title">Something went wrong</h2>
+      <p class="state-desc" id="error-message">An error occurred.</p>
+      <div class="error-actions">
+        <button class="btn btn-primary" id="btn-retry">Try again</button>
+        <button class="btn btn-ghost" id="btn-error-settings">Settings</button>
+      </div>
+    </div>
+
+    <!-- STATE: Summary -->
+    <div id="state-summary" hidden>
+
+      <!-- Meta row -->
+      <div class="meta-row">
+        <span class="badge" id="badge-type">Article</span>
+        <span class="meta-dot" aria-hidden="true">·</span>
+        <span class="meta-item" id="meta-reading-time">— min read</span>
+        <span class="meta-dot" aria-hidden="true">·</span>
+        <span class="meta-item" id="meta-words">— words</span>
+        <span class="cache-badge" id="cache-badge" hidden title="Loaded from cache">cached</span>
+      </div>
+
+      <!-- Overview -->
+      <section class="section" aria-labelledby="section-overview-label">
+        <h3 class="section-label" id="section-overview-label">Overview</h3>
+        <p class="summary-text" id="summary-text"></p>
+      </section>
+
+      <!-- Key Points -->
+      <section class="section" aria-labelledby="section-bullets-label">
+        <h3 class="section-label" id="section-bullets-label">Key Points</h3>
+        <ul class="bullets" id="bullets-list" role="list"></ul>
+      </section>
+
+      <!-- Insights -->
+      <section class="section" id="section-insights-wrapper" aria-labelledby="section-insights-label">
+        <h3 class="section-label" id="section-insights-label">Insights</h3>
+        <ul class="insights" id="insights-list" role="list"></ul>
+      </section>
+
+      <!-- Topics -->
+      <section class="section" id="section-topics-wrapper" aria-labelledby="section-topics-label">
+        <h3 class="section-label" id="section-topics-label">Topics</h3>
+        <div class="topics" id="topics-list" aria-label="Key topics"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────── -->
+  <footer class="footer" id="summary-footer" hidden>
+    <button class="btn btn-ghost btn-sm" id="btn-copy">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+      Copy
+    </button>
+    <button class="btn btn-ghost btn-sm" id="btn-refresh">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+      </svg>
+      Re-summarize
+    </button>
+    <button class="btn btn-ghost btn-sm" id="btn-clear">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+      </svg>
+      Clear
+    </button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
