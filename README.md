@@ -26,7 +26,7 @@ This extension is not on the Chrome Web Store. Install it locally:
 Clone or download this repository:
 
 ```bash
-git clone https://github.com/yourusername/ai-page-summarizer.git
+git clone [https://github.com/yourusername/ai-page-summarizer.git](https://github.com/Kimathii/AI-Page-Summarizer)
 ```
 
 Or download the ZIP and extract it.
@@ -49,7 +49,7 @@ The Summ icon will appear in your Chrome toolbar.
 
 Click the Summ icon → Click the ⚙ settings icon (top right of popup) → Enter your Anthropic API key → Click **Save Key**.
 
-Get an API key at: [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys)
+Get an API key at any chose LLM organization of your choice, availanle for free and paid versions.
 
 **Step 6 — Summarize**
 
